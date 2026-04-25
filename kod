@@ -1,0 +1,55 @@
+
+import urllib.request
+import numpy as np
+import cv2
+import matplotlib.pyplot as plt
+from PIL import Image
+import io
+import ssl
+
+
+url = "https://upload.wikimedia.org/wikipedia/commons/e/e4/Lemon.jpg"
+
+headers = {
+    'User-Agent': 'StudentProjectBot/1.0 (contact: twoj-email@ucl.pl; edukacja)'
+}
+
+req = urllib.request.Request(url, headers=headers)
+context = ssl._create_unverified_context()
+
+try:
+    print("Pobieranie obrazu...")
+    with urllib.request.urlopen(req, context=context) as response:
+        image_data = response.read()
+    print("Pobieranie zakończone sukcesem!")
+except urllib.error.HTTPError as e:
+    print(f"Błąd HTTP: {e.code} - {e.reason}")
+    print("Wskazówka: Spróbuj zmienić User-Agent w słowniku 'headers'.")
+    exit()
+except Exception as e:
+    print(f"Inny błąd: {e}")
+    exit()
+
+image = Image.open(io.BytesIO(image_data))
+image_np = np.array(image)
+
+plt.figure(figsize=(10, 5))
+plt.subplot(1, 2, 1)
+plt.imshow(image_np)
+plt.title("Oryginalny obraz")
+plt.axis('off')
+
+height, width = image_np.shape[:2]
+new_size = (width // 2, height // 2)
+resized = cv2.resize(image_np, new_size)
+gray = cv2.cvtColor(resized, cv2.COLOR_RGB2GRAY)
+rotated = cv2.rotate(gray, cv2.ROTATE_90_CLOCKWISE)
+
+plt.subplot(1, 2, 2)
+plt.imshow(rotated, cmap='gray')
+plt.title("Obraz po przetworzeniu")
+plt.axis('off')
+plt.show()
+
+print("\nFragment macierzy (10x10):")
+print(rotated[:10, :10])
